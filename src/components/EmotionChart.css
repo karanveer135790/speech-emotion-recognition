@@ -1,0 +1,145 @@
+.emotion-chart {
+  background: rgba(20, 25, 40, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 25px;
+  color: #e2e8f0;
+}
+
+.chart-header h4 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.no-data {
+  text-align: center;
+  padding: 40px 20px;
+  color: #94a3b8;
+}
+
+.no-data p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.chart-section {
+  margin-bottom: 30px;
+}
+
+.chart-section:last-child {
+  margin-bottom: 0;
+}
+
+.chart-section h5 {
+  color: #cbd5e1;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 15px 0;
+}
+
+.chart-container {
+  background: rgba(30, 35, 50, 0.6);
+  border-radius: 12px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.custom-tooltip {
+  background: rgba(20, 25, 40, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+}
+
+.tooltip-label {
+  color: #94a3b8;
+  font-size: 0.85rem;
+  margin: 0 0 4px 0;
+}
+
+.tooltip-value {
+  color: #e2e8f0;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.emotion-summary {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 20px;
+}
+
+.emotion-summary h5 {
+  color: #cbd5e1;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 15px 0;
+}
+
+.emotion-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emotion-tag {
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: capitalize;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease;
+}
+
+.emotion-tag:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Custom styles for recharts */
+.recharts-cartesian-axis-tick-value {
+  font-size: 12px;
+  fill: #94a3b8;
+}
+
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .emotion-chart {
+    padding: 20px;
+  }
+  
+  .chart-header h4 {
+    font-size: 1.1rem;
+  }
+  
+  .chart-container {
+    padding: 10px;
+  }
+  
+  .emotion-tags {
+    justify-content: center;
+  }
+  
+  .emotion-tag {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+  }
+}
