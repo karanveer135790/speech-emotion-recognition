@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech Emotion Recognition Chatbot - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            flex: 1;
+        }
+
+        .chat-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding: 10px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+        }
+
+        .message.bot {
+            background: #f3f4f6;
+            margin-right: auto;
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .mic-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .mic-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .mic-button.listening {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .text-input {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .text-input:focus {
+            border-color: #667eea;
+        }
+
+        .emotion-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .emotion-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            color: #333;
+        }
+
+        .emotion-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .emotion-name {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: capitalize;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: width 0.5s ease;
+        }
+
+        .transcript {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px dashed rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            font-style: italic;
+            min-height: 20px;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .error h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>❤️ Speech Emotion Recognition Chatbot</h1>
+        <p>Speak naturally and I'll understand your emotions</p>
+    </header>
+
+    <main class="container" id="main-content">
+        <div class="error" id="error-section" style="display: none;">
+            <h2>⚠️ Speech Recognition Not Supported</h2>
+            <p>Please use Chrome or Edge browser for full functionality.</p>
+        </div>
+
+        <div class="chat-section">
+            <div class="messages" id="messages">
+                <div class="message bot">
+                    Hello! I'm your emotion-aware chatbot. Speak to me and I'll analyze your emotions!
+                </div>
+            </div>
+            
+            <div class="transcript" id="transcript">
+                <!-- Live transcript will appear here -->
+            </div>
+            
+            <div class="controls">
+                <button class="mic-button" id="mic-button" onclick="toggleListening()">🎤</button>
+                <input type="text" class="text-input" id="text-input" placeholder="Or type your message here..." 
+                       onkeypress="handleKeyPress(event)">
+            </div>
+        </div>
+
+        <div class="emotion-section">
+            <div class="emotion-card" id="emotion-display">
+                <div class="emotion-icon">🧠</div>
+                <h3>Waiting for input...</h3>
+                <p>Speak or type to analyze your emotions</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let recognition;
+        let isListening = false;
+        let currentEmotion = null;
+
+        // Initialize speech recognition
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (!SpeechRecognition) {
+                document.getElementById('error-section').style.display = 'block';
+                document.getElementById('main-content').style.display = 'none';
+                return false;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = function(event) {
+                const transcript = Array.from(event.results)
+                    .map(result => result[0].transcript)
+                    .join('');
+                
+                document.getElementById('transcript').textContent = transcript;
+                
+                if (event.results[event.results.length - 1].isFinal) {
+                    handleSpeechInput(transcript);
+                }
+            };
+
+            recognition.onend = function() {
+                isListening = false;
+                updateMicButton();
+            };
+
+            return true;
+        }
+
+        // Mock emotion analysis
+        function analyzeEmotion(text) {
+            const positiveWords = ['good', 'great', 'happy', 'love', 'excellent', 'wonderful'];
+            const negativeWords = ['bad', 'sad', 'angry', 'hate', 'terrible', 'awful'];
+            
+            let emotion = 'neutral';
+            let confidence = Math.random() * 0.3 + 0.4;
+            
+            const lowerText = text.toLowerCase();
+            
+            if (positiveWords.some(word => lowerText.includes(word))) {
+                emotion = 'happy';
+                confidence += 0.2;
+            } else if (negativeWords.some(word => lowerText.includes(word))) {
+                emotion = 'sad';
+                confidence += 0.2;
+            } else if (lowerText.includes('!')) {
+                emotion = 'excited';
+                confidence += 0.1;
+            }
+            
+            return {
+                emotion,
+                confidence: Math.min(confidence, 0.95)
+            };
+        }
+
+        // Handle speech input
+        function handleSpeechInput(text) {
+            if (!text.trim()) return;
+
+            const emotion = analyzeEmotion(text);
+            currentEmotion = emotion;
+            
+            // Add user message
+            addMessage(text, 'user', emotion);
+            
+            // Generate bot response
+            setTimeout(() => {
+                const response = generateBotResponse(emotion);
+                addMessage(response, 'bot');
+                
+                // Speak the response
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(response);
+                    utterance.rate = 0.8;
+                    speechSynthesis.speak(utterance);
+                }
+            }, 1000);
+
+            // Update emotion display
+            updateEmotionDisplay(emotion);
+            
+            // Clear transcript
+            document.getElementById('transcript').textContent = '';
+        }
+
+        // Add message to chat
+        function addMessage(text, sender, emotion = null) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            let content = text;
+            if (emotion) {
+                const emotionIcon = getEmotionIcon(emotion.emotion);
+                const confidence = Math.round(emotion.confidence * 100);
+                content += ` ${emotionIcon} (${confidence}% ${emotion.emotion})`;
+            }
+            
+            messageDiv.textContent = content;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Generate bot response
+        function generateBotResponse(emotion) {
+            const responses = {
+                happy: [
+                    "I can hear the joy in your voice! That's wonderful to hear.",
+                    "Your happiness is contagious! Thanks for sharing that positive energy."
+                ],
+                sad: [
+                    "I can sense some sadness in your voice. Would you like to talk about it?",
+                    "I'm here to listen. Sometimes sharing our feelings can help."
+                ],
+                excited: [
+                    "Wow, I can feel your excitement! That's amazing energy!",
+                    "Your enthusiasm is infectious! Tell me more!"
+                ],
+                neutral: [
+                    "Thanks for sharing that with me. How are you feeling today?",
+                    "I appreciate you talking with me. What's on your mind?"
+                ]
+            };
+
+            const emotionResponses = responses[emotion.emotion] || responses.neutral;
+            return emotionResponses[Math.floor(Math.random() * emotionResponses.length)];
+        }
+
+        // Update emotion display
+        function updateEmotionDisplay(emotion) {
+            const displayDiv = document.getElementById('emotion-display');
+            const icon = getEmotionIcon(emotion.emotion);
+            const confidence = Math.round(emotion.confidence * 100);
+            
+            displayDiv.innerHTML = `
+                <div class="emotion-icon">${icon}</div>
+                <h3 class="emotion-name">${emotion.emotion}</h3>
+                <p>Confidence: ${confidence}%</p>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: ${confidence}%"></div>
+                </div>
+            `;
+        }
+
+        // Get emotion icon
+        function getEmotionIcon(emotion) {
+            const icons = {
+                happy: '😊',
+                sad: '😢',
+                angry: '😠',
+                excited: '⚡',
+                anxious: '😰',
+                neutral: '😐'
+            };
+            return icons[emotion] || icons.neutral;
+        }
+
+        // Toggle listening
+        function toggleListening() {
+            if (!recognition) return;
+
+            if (isListening) {
+                recognition.stop();
+                isListening = false;
+            } else {
+                recognition.start();
+                isListening = true;
+            }
+            updateMicButton();
+        }
+
+        // Update mic button
+        function updateMicButton() {
+            const button = document.getElementById('mic-button');
+            if (isListening) {
+                button.textContent = '🔴';
+                button.classList.add('listening');
+            } else {
+                button.textContent = '🎤';
+                button.classList.remove('listening');
+            }
+        }
+
+        // Handle key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('text-input');
+                const text = input.value.trim();
+                if (text) {
+                    handleSpeechInput(text);
+                    input.value = '';
+                }
+            }
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            if (!initSpeechRecognition()) {
+                console.log('Speech recognition not supported');
+            }
+        };
+    </script>
+</body>
+</html>

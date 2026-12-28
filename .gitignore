@@ -1,0 +1,31 @@
+# JavaScript dependencies and build artifacts
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python artifacts and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Temporary recordings
+backend/temp_audio/
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
